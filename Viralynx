@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viralynx Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+
+  <!-- Header -->
+  <header class="bg-indigo-600 text-white p-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">Viralynx</h1>
+    <div id="user-info" class="flex items-center space-x-4">
+      <span id="user-email">Utilisateur</span>
+      <button id="logoutBtn" class="bg-white text-indigo-600 px-3 py-1 rounded hover:bg-gray-200">Déconnexion</button>
+    </div>
+  </header>
+
+  <!-- Dashboard -->
+  <main class="p-6 max-w-5xl mx-auto">
+    <!-- Free Trial Info -->
+    <div id="trial-info" class="mb-6 p-4 bg-yellow-100 border-l-4 border-yellow-500 rounded">
+      <p id="trial-message" class="font-semibold">Vous avez 5 essais gratuits restants.</p>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-4 rounded shadow">
+        <h2 class="font-bold text-lg mb-2">Statistiques</h2>
+        <p id="stats">Chargement...</p>
+      </div>
+      <div class="bg-white p-4 rounded shadow">
+        <h2 class="font-bold text-lg mb-2">Actions</h2>
+        <button id="freeActionBtn" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 w-full">Utiliser un essai gratuit</button>
+      </div>
+      <div class="bg-white p-4 rounded shadow">
+        <h2 class="font-bold text-lg mb-2">Abonnement PRO</h2>
+        <p class="mb-2">Passer à PRO pour un accès illimité</p>
+        <button id="subscribeBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full">S’abonner (10 000 FCFA)</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Stripe / MoMo / Payoneer Logic -->
+  <script>
+    // Exemple d'utilisateur (à remplacer par Firebase auth)
+    let user = { email: "user@example.com", trialsLeft: 5, isPro: false };
+
+    const userEmail = document.getElementById("user-email");
+    const trialMessage = document.getElementById("trial-message");
+    const freeActionBtn = document.getElementById("freeActionBtn");
+    const subscribeBtn = document.getElementById("subscribeBtn");
+    const stats = document.getElementById("stats");
+
+    function updateDashboard() {
+      userEmail.textContent = user.email;
+      trialMessage.textContent = user.trialsLeft > 0 
+        ? `Vous avez ${user.trialsLeft} essais gratuits restants.` 
+        : "Vous avez épuisé vos essais gratuits.";
+      stats.textContent = user.isPro ? "Accès PRO actif" : "Mode gratuit";
+      freeActionBtn.disabled = user.trialsLeft <= 0;
+      subscribeBtn.disabled = user.isPro;
+    }
+
+    freeActionBtn.addEventListener("click", () => {
+      if(user.trialsLeft > 0) {
+        user.trialsLeft--;
+        alert("Essai utilisé !");
+        updateDashboard();
+      }
+    });
+
+    subscribeBtn.addEventListener("click", async () => {
+      // Placeholder Stripe checkout
+      const stripe = Stripe("VOTRE_PUBLIC_KEY_STRIPE");
+      const sessionId = "REMPLACE_PAR_VOTRE_SESSION_ID"; // à générer via Firebase Function
+      stripe.redirectToCheckout({ sessionId });
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      alert("Déconnexion réussie !");
+      // Firebase logout ici
+    });
+
+    updateDashboard();
+  </script>
+
+</body>
+</html>
